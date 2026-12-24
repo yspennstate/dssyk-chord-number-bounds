@@ -1,0 +1,684 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{cmap}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs,array,longtable}
+\usepackage{microtype}
+\usepackage[colorlinks=true,allcolors=black]{hyperref}
+\usepackage[nameinlink,capitalise,nosort]{cleveref}
+
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pagestyle{plain}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\makeatletter
+\def\section{\@startsection{section}{1}\z@{.7\linespacing\@plus\linespacing}{.5\linespacing}{\normalfont\large\bfseries\centering}}
+\makeatother
+
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\av}[1]{\langle #1\rangle}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\Dq}{\mathcal D_q}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\tri}{tri}
+\DeclareMathOperator{\Real}{Re}
+
+\title[Chord number in double-scaled SYK]{Two-sided bounds and the first quantum correction for the chord number in double-scaled SYK}
+\author{Yitzchak Shmalo}
+\thanks{\textit{Email address:} \texttt{yspennstate@gmail.com}}
+\thanks{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel. Work done while in research partnership with Axia (BRAG Research Partnership).}
+\subjclass[2020]{81Q10, 47B36, 33D45, 83C57}
+\keywords{Double-scaled SYK model, chord number, wormhole length, Krylov complexity, continuous $q$-Hermite polynomials}
+\date{December 2026}
+
+\begin{document}
+
+\begin{abstract}
+In the chord description of the double-scaled Sachdev--Ye--Kitaev model at infinite temperature, the chord number, which is the bulk wormhole length and the spread complexity of the initial state, is the position of a quantum walk on a $q$-oscillator chain. With $\lambda=-\log q$, we prove for all times $t$ and all $0<q<1$ that its mean lies between $(2/\lambda)\log\cosh(J\sqrt{\lambda}\,t)$ and $(2/(1-q))\log\cosh(J\sqrt{1-q}\,t)$. As $q\to1$ with $\tau=J\sqrt\lambda\,t$ bounded, the mean is $(2/\lambda)\log\cosh\tau+(\tau\tanh\tau-\tanh^2\tau)/4+O(\lambda)$ and the variance is $\tanh^2\tau/\lambda+O(1)$. The correction to the mean agrees with the one-loop formula of the physics literature. We also give an exact integral for $\av{q^{-n(t)}}$, the limit law of $n(t)/t$ at late times with the constant term in the linear growth of the mean, and the limit law for the chain cut off after $L$ sites.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+The growth of the interior of a black hole has been compared with the growth of computational complexity \cite{Susskind,StanfordSusskind}. In the double-scaled Sachdev--Ye--Kitaev (SYK) model \cite{BINT} there is a setting in which both sides are explicit. The Hamiltonian acts on a chain whose site $n$ is the state with $n$ open chords; the chord number is the length of the bulk geodesic \cite{Lin}; and its mean in the evolved empty state is the Krylov, or spread, complexity \cite{PCASA,BCMW,RSSS}. At infinite temperature the classical answer is $(2/\lambda)\log\cosh$, which is quadratic in time at first and linear later \cite{RSSS}.
+
+Quantum corrections to this curve have been studied at the level of theoretical physics. The one-loop two-point function of \cite{GNV,OkuyamaSuzuki,BGPRS} contains the first one, which Alfinito and Beccaria record as \cite[eq.~(1.13)]{AB}
+\begin{equation}\label{eq:ABone}
+\av{n(t)}=\frac2\lambda\log\cosh\frac t2+\frac t8\tanh\frac t2-\frac14\tanh^2\frac t2+O(\lambda)
+\end{equation}
+in their normalisation, which corresponds to $J\sqrt\lambda=1/2$ here. They go on to five loops in \cite[eq.~(7.4)]{AB}, treat the variance and the third cumulant in \cite[eqs.~(7.7) and (7.9)]{AB}, and give the large-time slope to all orders with its leading non-perturbative term in \cite[eqs.~(1.18)--(1.20)]{AB}. They also write the slope of the late-time growth as a spectral integral \cite[eq.~(8.5)]{AB} and derive, by stationary phase, the limit law of $n(t)/t$ \cite[appendix~B]{AB}. These are computations at the level of theoretical physics. The purpose of this paper is to prove statements about the chord number, with error bounds, and where possible for all times and all $q$.
+
+The model is recalled in \cref{sec:chain}. In \cref{sec:ineq} we prove a second-order differential inequality for the mean chord number, which rests on the Ehrenfest relation $\partial_t^2\av{n}=-\av{[[n,H],H]}$ of \cite[eq.~(2.23)]{EJX} and on the uncertainty relation. In \cref{sec:bounds} it gives the two-sided bound
+\begin{equation}\label{eq:introbounds}
+\ell_\lambda(t)\le\av{n(t)}\le\ell_{1-q}(t),\qquad \ell_r(t)=\frac2r\log\cosh\bigl(J\sqrt r\,t\bigr),
+\end{equation}
+for all $t\ge0$ and $0<q<1$ (\cref{thm:twosided}), and as a consequence a bound of order $\lambda^{\Delta}$, uniform in time, on the difference between the two-point function $\av{q^{\Delta n(t)}}$ of a probe of weight $\Delta\le1$ and $q^{\Delta\av{n(t)}}$ (\cref{cor:twopoint}). \Cref{thm:correction} proves \eqref{eq:ABone} with an error uniform for $\tau$ in compact sets, together with the leading variance. \Cref{thm:exact} is an exact formula for $\av{q^{-n(t)}}$. \Cref{sec:late} treats $t\to\infty$ at fixed $q$, where $n(t)/t$ has a limit law and $\av{n(t)}=v_qt-C_q+o(1)$ with explicit $v_q$ and $C_q$. The series for $v_q$ appears in \cite[eq.~(7.17)]{Qu}, and late-time moments of the spread are given by spectral integrals in \cite[eq.~(7)]{Chakraborty} and \cite[\S III\,C]{ChLoschmidt}. \Cref{sec:finite} describes the chain cut off after $L$ sites.
+
+Everything here concerns the chord Hamiltonian at infinite temperature. Nothing is claimed about the SYK model at finite $N$ or about states with matter. Speed limits and other bounds for Krylov chains are in \cite{HCMC,MMDM,ChLoschmidt}. A table of notation is at the end of the paper.
+
+\section{The chord chain}\label{sec:chain}
+
+We fix the notation and record the two equations of motion that are used throughout.
+
+Fix \phantomsection\label{ntn:J}$J>0$ and \phantomsection\label{ntn:q}$0<q<1$, and put
+\phantomsection\label{ntn:lambda}%
+\[
+\lambda=-\log q,\qquad s=1-q,
+\]
+so that $s\le\lambda$. Let \phantomsection\label{ntn:delta}$\delta_0,\delta_1,\dots$ be the standard basis of $\ell^2(\mathbb N_0)$, let $N\delta_n=n\delta_n$, and let
+\phantomsection\label{ntn:a}\phantomsection\label{ntn:f}%
+\begin{equation}\label{eq:ladder}
+a\delta_n=b_n\delta_{n-1},\qquad a^*\delta_n=b_{n+1}\delta_{n+1},\qquad b_n^2=f(n)=J^2\,\frac{1-q^n}{1-q}.
+\end{equation}
+The chord Hamiltonian is \phantomsection\label{ntn:H}$H=a+a^*$; see \cite{BINT,Lin,RSSS}. It is bounded, with \phantomsection\label{ntn:c}$\norm H\le c=2J/\sqrt{1-q}$. In \cite{RSSS} the hopping amplitudes are written $(J_0/\sqrt\lambda)\sqrt{(1-q^n)/(1-q)}$, so $J_0=J\sqrt\lambda$. Let \phantomsection\label{ntn:psi}$\psi_t=e^{-\ii tH}\delta_0$ and \phantomsection\label{ntn:p}$p_n(t)=\abs{\ip{\delta_n}{\psi_t}}^2$. We write \phantomsection\label{ntn:n}$n(t)$ for a random variable with law $(p_n(t))_{n\ge0}$ and \phantomsection\label{ntn:av}$\av{O}=\ip{\psi_t}{O\psi_t}$ for the expectation of an operator $O$, with $\EE$ for expectation over the law of a random variable, so that $\av{n(t)}=\av N$. \phantomsection\label{ntn:Var}We write $\Var$ and $\Cov$ for variance and covariance, $\Real$ for the real part and $\ip\cdot\cdot$ for the inner product of $\ell^2(\mathbb N_0)$. The mean $\av{n(t)}$ is the Krylov complexity of $\delta_0$, since $\delta_0,\delta_1,\dots$ is the Lanczos basis. Set
+\phantomsection\label{ntn:A}%
+\begin{equation}\label{eq:mg}
+A=\ii[H,N]=\ii(a-a^*),\qquad m(t)=\av A,\qquad g(t)=\av{q^N}.
+\end{equation}
+Because $H$ is tridiagonal, $\abs{\ip{\delta_n}{\psi_t}}\le (ct)^ne^{ct}/n!$. So all moments of $n(t)$ are finite and may be differentiated term by term.
+
+\begin{lemma}\label{lem:identities}
+One has $\ii[H,A]=2\,(f(N+1)-f(N))=2J^2q^N$ and $A^2+H^2=2(f(N)+f(N+1))$, and $\av H=0$, $\av{H^2}=J^2$. Hence
+\begin{equation}\label{eq:ehrenfest}
+\frac{\dd}{\dd t}\av{n(t)}=m(t),\qquad m'(t)=2J^2g(t).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+From \eqref{eq:ladder}, $[a,N]=a$ and $[a^*,N]=-a^*$, which gives the second expression for $A$, and $[a,a^*]=f(N+1)-f(N)=J^2q^N$. Then $\ii[H,A]=-[a+a^*,a-a^*]=2[a,a^*]$. Expanding $H^2=(a+a^*)^2$ and $A^2=-(a-a^*)^2$ and adding gives $2(aa^*+a^*a)$. The moments of $H$ are conserved and are computed at $t=0$. The equations \eqref{eq:ehrenfest} are Ehrenfest's theorem; the second is \cite[eq.~(2.23)]{EJX} for this chain.
+\end{proof}
+
+We write \phantomsection\label{ntn:bone}$b_1^2=J^2$ and note that $g(0)=1$, $m(0)=0$.
+
+\section{An inequality for the velocity}\label{sec:ineq}
+
+\begin{lemma}\label{lem:robertson}
+For all $t$,
+\begin{equation}\label{eq:main-ineq}
+\frac{m^2}{J^2}\le\frac{4(1-g)}{s}-(1-g)^2 .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Put $h(N)=f(N+1)-f(N)=J^2q^N$\phantomsection\label{ntn:hN}. Since $[H,A]=-2\ii h(N)$, the Robertson inequality gives $\Var H\,\Var A\ge\av{h(N)}^2$. Here $\Var H=J^2$, and by \cref{lem:identities}
+\[
+\Var A=\av{A^2}-m^2=4\av{f(N)}+2\av{h(N)}-J^2-m^2 .
+\]
+Therefore $m^2\le 4\av{f(N)}-(J^2-\av{h(N)})^2/J^2$. Now insert $\av{f(N)}=J^2(1-g)/s$ and $\av{h(N)}=J^2g$.
+\end{proof}
+
+The same two steps work for other chains. In the next statement $H=a+a^*$ with bounded positive hopping amplitudes $b_n$, $n\ge1$, and $b_0=0$.
+
+\begin{proposition}\label{prop:general}
+{\rm(a)} Suppose $b_n^2=F(n)$ for a concave function $F\ge0$ on $[0,\infty)$ with $F(0)=0$, and let $x$ be the maximal solution of $x'=2\sqrt{F(x)}$, $x(0)=0$. Then $\av{n(t)}\le x(t)$.
+
+\phantomsection\label{ntn:hy}{\rm(b)} Suppose $b_{n+1}^2-b_n^2=h(n)$ for a convex function $h\ge0$ on $[0,\infty)$, and let $y$ solve $y''=2h(y)$, $y(0)=y'(0)=0$. Then $\av{n(t)}\ge y(t)$.
+\end{proposition}
+
+\begin{proof}
+(a) Now $[H,A]=-2\ii h(N)$ with $h(n)=b_{n+1}^2-b_n^2$, so the proof of \cref{lem:robertson} gives $m^2\le4\av{F(N)}$. Since $F$ is concave, Jensen's inequality for the law of $n(t)$ gives $\av{F(N)}\le F(\av{N})$. A concave nonnegative function on $[0,\infty)$ is nondecreasing, and $F(x)\ge F(1)x$ on $[0,1]$, so \phantomsection\label{ntn:Theta}$\Theta(x)=\int_0^x\dd u/(2\sqrt{F(u)})$ is finite and is inverse to the maximal solution. Where $\av n>0$ we have $\frac{\dd}{\dd t}\Theta(\av n)\le1$, and integrating from the last zero of $\av n$ before $t$ gives $\Theta(\av{n(t)})\le t$.
+
+(b) Here $m'=2\av{h(N)}\ge 2h(\av n)\ge0$ by Jensen, so $m\ge0$, and $(m^2)'=2mm'\ge 4h(\av n)\,\tfrac{\dd}{\dd t}\av n$. Hence $(\frac{\dd}{\dd t}\av n)^2\ge4\int_0^{\av n}h$. Since $h(0)=b_1^2>0$ and $\av n>0$ for $t>0$, comparison with $y'=2(\int_0^yh)^{1/2}$ gives the claim.
+\end{proof}
+
+\section{Two-sided bounds}\label{sec:bounds}
+
+For $r>0$ put \phantomsection\label{ntn:ell}$\ell_r(t)=(2/r)\log\cosh(J\sqrt r\,t)$.
+
+\begin{theorem}\label{thm:twosided}
+For all $0<q<1$ and $t\ge0$,
+\[
+\ell_\lambda(t)\le\av{n(t)}\le\ell_{1-q}(t).
+\]
+\end{theorem}
+
+At small times both bounds are $J^2t^2+O(t^4)$. At large times $\ell_r(t)=2Jt/\sqrt r-(2/r)\log2+o(1)$, so the two linear slopes differ by the factor $(\lambda/(1-q))^{1/2}$, which tends to $1$ as $q\to1$.
+
+\begin{proof}
+Upper bound. By \cref{lem:robertson}, $m^2\le 4J^2(1-g)/s$, so $g\le 1-sm^2/(4J^2)$. With \eqref{eq:ehrenfest} this gives $m'\le 2J^2-sm^2/2$. The solution of the corresponding equation with value $0$ at $t=0$ is $(2J/\sqrt s)\tanh(J\sqrt s\,t)$, so $m$ is at most this function. Integrate.
+
+Lower bound. Apply \cref{prop:general}(b) with $h(x)=J^2q^x$. The solution of $y''=2J^2e^{-\lambda y}$, $y(0)=y'(0)=0$, is $\ell_\lambda$. The proof also gives
+\begin{equation}\label{eq:mlower}
+m^2\ge\frac{4J^2}{\lambda}\bigl(1-q^{\av n}\bigr). \qedhere
+\end{equation}
+\end{proof}
+
+\begin{remark}\label{rem:continuum}
+With $F(x)=J^2(1-q^x)/s$, \cref{prop:general}(a) gives the upper bound
+\[
+\av{n(t)}\le\frac2\lambda\log\cosh\bigl(J\lambda t/\sqrt s\bigr).
+\]
+In the normalisation of \cref{sec:chain} the right side is the continuum approximation of \cite[eq.~(3.44)]{RSSS}, which is therefore an upper bound. The bound $\ell_{1-q}$ of \cref{thm:twosided} is smaller.
+\end{remark}
+
+Keeping the second term of \eqref{eq:main-ineq} gives a sharper upper curve.
+
+\begin{proposition}\label{prop:X}
+Let $X$\phantomsection\label{ntn:X} solve $X'=M$, $X(0)=M(0)=0$, and
+\phantomsection\label{ntn:gzero}%
+\begin{equation}\label{eq:M}
+M'=2J^2g_0(M),\qquad g_0(M)=\Bigl(\frac4{s^2}-\frac{M^2}{J^2}\Bigr)^{1/2}-\frac{1+q}{s}.
+\end{equation}
+Then $\av{n(t)}\le X(t)\le\ell_{1-q}(t)$, and $X'(t)\to J\sqrt{(3+q)/(1-q)}$.
+\end{proposition}
+
+\begin{proof}
+The function $u\mapsto 4u/s-u^2$ increases on $[0,1]$, so \eqref{eq:main-ineq} says that $1-g\ge 2/s-(4/s^2-m^2/J^2)^{1/2}$, that is, $g\le g_0(m)$. Hence $m'\le 2J^2g_0(m)$, and $m\le M$ by comparison. The root\phantomsection\label{ntn:uzero} $u_0=2/s-(4/s^2-M^2/J^2)^{1/2}$ satisfies $u_0=s(M^2/J^2+u_0^2)/4\ge sM^2/(4J^2)$, so $g_0(M)=1-u_0\le 1-sM^2/(4J^2)$; this gives $X\le\ell_{1-q}$. The function $g_0$ is positive below its zero $M^2=J^2(3+q)/s$ and $M$ increases to that value.
+\end{proof}
+
+\begin{corollary}\label{cor:twopoint}
+Let $n=\av{n(t)}$. Then $0\le g-q^{n}\le(1-s/\lambda)(1-q^{n})\le\lambda/2$, and for $0<\Delta\le1$\phantomsection\label{ntn:Delta}
+\[
+q^{\Delta n}\le\av{q^{\Delta n(t)}}\le q^{\Delta n}+(\lambda/2)^\Delta .
+\]
+\end{corollary}
+
+\begin{proof}
+Jensen gives $g\ge q^n$. By \eqref{eq:mlower} and $m^2\le4J^2(1-g)/s$ we have $(1-q^n)/\lambda\le(1-g)/s$, which is the second inequality, and $1-s/\lambda\le\lambda/2$. For the last display use Jensen twice: $\av{q^{\Delta N}}\ge q^{\Delta n}$ by convexity, and $\av{q^{\Delta N}}\le g^\Delta\le q^{\Delta n}+(\lambda/2)^\Delta$.
+\end{proof}
+
+\Cref{fig:bounds} shows the four curves at $q=0.2$, computed by diagonalising a long truncation of $H$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_bounds}
+\caption{The case $q=0.2$, $J=1$. Left: the mean chord number with the bounds of \cref{thm:twosided} and the continuum curve of \cref{rem:continuum}. Right: the four differences on logarithmic scales, including $X-\av n$ from \cref{prop:X}.}
+\label{fig:bounds}
+\end{figure}
+
+For the probe two-point function, \cref{fig:twopoint} compares both sides of \cref{cor:twopoint}. The difference $\av{q^{\Delta n(t)}}-q^{\Delta\av{n(t)}}$ stays below $(\lambda/2)^\Delta$; the two sides separate with time on a logarithmic scale because both tend to $0$.
+
+
+\section{The first quantum correction}\label{sec:correction}
+
+In this section $J=1$; for general $J$ replace $t$ by $Jt$ and $A$ by $A/J$. Let \phantomsection\label{ntn:tau}$\tau=\sqrt\lambda\,t$.
+
+\begin{theorem}\label{thm:correction}
+Fix $T>0$. Uniformly for $0\le\tau\le T$ and $0<\lambda\le1$, with constants depending only on $T$,
+\begin{enumerate}
+\item[(i)] $\displaystyle\av{n(t)}=\frac2\lambda\log\cosh\tau+\frac{\tau\tanh\tau-\tanh^2\tau}{4}+O(\lambda)$;
+\item[(ii)] $\displaystyle\Var n(t)=\frac{\tanh^2\tau}{\lambda}+O(1)$;
+\item[(iii)] $\av{(n(t)-\av{n(t)})^3}=O(1/\lambda)$;
+\item[(iv)] $X(t)-O(\lambda)\le\av{n(t)}\le X(t)$, with $X$ as in \cref{prop:X};
+\item[(v)] $\av{q^{n(t)}}=\cosh^{-2}\tau+O(\lambda)$ and $0\le\Var A-\av{q^{n(t)}}^2=O(\lambda)$.
+\end{enumerate}
+\end{theorem}
+\begin{figure}[b]
+\centering
+\includegraphics[width=\textwidth]{fig_twopoint}
+\caption{$J=1$. Left: $\av{q^{\Delta n(t)}}$ (full lines) and $q^{\Delta\av{n(t)}}$ (dotted) at $q=0.2$ for three probe weights. Right: the largest difference of the two over times $t\le4/\sqrt{\min(\lambda,1)}$ (marks) and the bound $(\lambda/2)^\Delta$ of \cref{cor:twopoint} (dashed).}
+\label{fig:twopoint}
+\end{figure}
+
+Part (i) is \eqref{eq:ABone}; \cref{fig:correction} compares (i) and (ii) with numerical values. The idea of the proof is that for small $\lambda$ the law of $n(t)$ is narrow enough for the equations of motion of $m$, $\av{q^N}$, $\Var n$ and $\Var A$ to close up to errors of order $\lambda$. To show this we bound, in turn, the second, fourth and third centred moments. The proof takes the rest of the section. All constants may depend on $T$. For a time-dependent operator $O$ let $dO=\partial_tO+\ii[H,O]$\phantomsection\label{ntn:dO}, so that $\frac{\dd}{\dd t}\av O=\av{dO}$ and $\frac{\dd}{\dd t}(O\psi_t)=-\ii HO\psi_t+(dO)\psi_t$. The second identity gives $\frac{\dd}{\dd t}\norm{O\psi_t}\le\norm{(dO)\psi_t}$, understood in integrated form.
+
+\subsection{Centred operators}\label{sec:centred}
+We first write exact equations of motion for $m$, $g$ and the second moments of the chord number and the velocity. Put
+\phantomsection\label{ntn:nu}%
+\[
+\nu=N-\av{n(t)},\qquad B=A-m,\qquad G=q^N-g,
+\]
+and
+\phantomsection\label{ntn:Sigma}%
+\[
+\Sigma=\av{\nu^2}=\Var n(t),\quad \Sigma_A=\av{B^2},\quad W=\Real\ip{\nu\psi}{B\psi},\quad K=\Real\ip{G\psi}{B\psi},\quad D=\Sigma_A-g^2,
+\]
+with $\psi=\psi_t$. The Robertson inequality for $H$ and $A$ gives $D\ge0$. One has $d\nu=B$, $dB=2G$ and $[B,\nu]=\ii H$.
+
+\begin{lemma}\label{lem:five}
+With $s=1-q$,
+\begin{align}
+m'&=2g,\label{eq:I1}\\
+g'&=-\frac{2s}{1+q}\,(gm+K),\label{eq:I2}\\
+\Sigma'&=2W,\qquad W'=\Sigma_A+2\,\EE\bigl[(n(t)-\av{n(t)})\,q^{n(t)}\bigr],\label{eq:I3}\\
+D&=\frac{4(1-g)}{s}-(1-g)^2-m^2,\label{eq:I4}\\
+D'&=4\Bigl[\Bigl(1+\frac{sg}{1+q}\Bigr)K+\frac{s\,g^2m}{1+q}\Bigr].\label{eq:I5}
+\end{align}
+Here $\EE$ is the expectation over the law of $n(t)$.
+\end{lemma}
+
+\begin{proof}
+\eqref{eq:I1} is \eqref{eq:ehrenfest}. From \eqref{eq:ladder}, $aq^N=q\,q^Na$, hence $[a,q^N]=-s\,q^Na$, $[a^*,q^N]=s\,a^*q^N$ and $q^Na^*=q\,a^*q^N$. Therefore
+\[
+\ii[H,q^N]=-\ii s\,(q^Na-a^*q^N),\qquad q^NA+Aq^N=\ii(1+q)(q^Na-a^*q^N),
+\]
+so $\ii[H,q^N]=-\frac{s}{1+q}(q^NA+Aq^N)$. Taking expectations gives \eqref{eq:I2}. Since $d(\nu^2)=B\nu+\nu B$ and $d(\nu B+B\nu)=2B^2+4\nu G$, we get \eqref{eq:I3}. By \cref{lem:identities}, $\av{A^2}=4(1-g)/s+2g-1$; subtracting $m^2+g^2$ gives \eqref{eq:I4}. Differentiating \eqref{eq:I4} and inserting \eqref{eq:I1} and \eqref{eq:I2} gives \eqref{eq:I5}.
+\end{proof}
+
+\subsection{Second and fourth moments}\label{sec:moments}
+Since $\abs{q^x-q^y}\le\lambda\abs{x-y}$ for $x,y\ge0$, one has $\norm{G\psi}\le\lambda\sqrt\Sigma$. So \phantomsection\label{ntn:yz}$y=\sqrt\Sigma$ and $z=\sqrt{\Sigma_A}$ satisfy $y'\le z$, $z'\le 2\lambda y$, $y(0)=0$, $z(0)=1$. Hence
+\begin{equation}\label{eq:second}
+\Sigma_A\le\cosh^2(\sqrt2\,\tau),\qquad\Sigma\le\sinh^2(\sqrt2\,\tau)/(2\lambda).
+\end{equation}
+Let $\alpha=\norm{\nu^2\psi}$, $\beta=\norm{\nu B\psi}$, $\gamma=\norm{B^2\psi}$\phantomsection\label{ntn:abg}. We have $d(\nu^2)=2\nu B+\ii H$, $d(\nu B)=B^2+2\nu G$ and $d(B^2)=4GB+2[A,q^N]$, where $[A,q^N]=-\ii s(q^Na+a^*q^N)$ has norm at most $2\sqrt s\le2\sqrt\lambda$. Moreover $\abs{q^n-g}\le\lambda(\abs{n-\av n}+\sqrt\Sigma)$. Hence
+\[
+\alpha'\le2\beta+1,\qquad\beta'\le\gamma+2\lambda(\alpha+\Sigma),\qquad\gamma'\le4\lambda(\beta+\sqrt{\Sigma\,\Sigma_A})+4\sqrt\lambda .
+\]
+In the variable $\tau$ the functions $\lambda\alpha$, $\sqrt\lambda\,\beta$ and $\gamma$ satisfy a linear system of differential inequalities with bounded coefficients and forcing, and their initial values are $0$, $\sqrt\lambda$ and $\sqrt{2+q}$. So
+\begin{equation}\label{eq:fourth}
+\alpha\le C/\lambda,\qquad\beta\le C/\sqrt\lambda,\qquad\gamma\le C.
+\end{equation}
+
+\subsection{Third moments}\label{sec:third}
+The bounds of the last subsection are now used to control the third centred moments, which gives part (iii). Let \phantomsection\label{ntn:M}$M_0=\av{\nu^3}$, let $M_1$ be the average of the expectations of the three distinct orderings of the product $\nu\nu B$, let $M_2$ be the same for $\nu BB$, and let $M_3=\av{B^3}$. Differentiating,
+\begin{align*}
+M_0'&=3M_1,\qquad M_1'=2M_2+2\,\EE[x^2(q^{n}-g)],\\
+M_2'&=M_3+4\Real\ip{\nu G\psi}{B\psi}-\tfrac23g',\qquad M_3'=6\Real\ip{G\psi}{B^2\psi}+\av{[[A,q^N],A]},
+\end{align*}
+where $n=n(t)$ and \phantomsection\label{ntn:x}$x=n-\av n$. For $M_2'$ one writes the average over the six orderings of $\nu,G,B$ as $\tfrac12\av{\nu GB+B\nu G}+\tfrac16\av{[\nu,[B,G]]}$ and uses $[N,[A,q^N]]=-\ii[H,q^N]$. A direct computation with \eqref{eq:ladder} gives\phantomsection\label{ntn:kappa}
+\[
+[[A,q^N],A]=s\bigl[s\,(q^Na^2+a^{*2}q^N)-2q^N\kappa(N)\bigr],\qquad \kappa(n)=(1+q)q^{n-1}-q^{-1},
+\]
+with $\abs{q^n\kappa(n)}\le1$ and $\norm{a^2}\le1/s$. So this operator has norm at most $4s\le4\lambda$.
+
+Let $\Gamma=q^{\av n}$\phantomsection\label{ntn:Gamma} and $e(n)=q^n-\Gamma(1-\lambda x)$. Taylor's formula gives $0\le e\le\lambda^2x^2/2$. So $\norm{e(N)\psi}\le\lambda^2\alpha/2\le C\lambda$, $\EE e=g-\Gamma$ lies in $[0,\lambda^2\Sigma/2]$, and
+\begin{equation}\label{eq:G}
+G=-\Gamma\lambda\nu+(e(N)-\EE e).
+\end{equation}
+Also $\tfrac12\av{\nu^2B+B\nu^2}=M_1+m/6$ and $\tfrac12\av{\nu B^2+B^2\nu}=M_2-g/3$, because $[\nu,[\nu,B]]=A$ and $[[\nu,B],B]=-2q^N$. Inserting \eqref{eq:G} in the formulas for $M_1'$, $M_2'$, $M_3'$ and using \eqref{eq:second}, \eqref{eq:fourth}, $m\le 2\tau/\sqrt\lambda$ and $g'=O(\sqrt\lambda)$ gives
+\[
+M_1'=2M_2-2\Gamma\lambda M_0+O(1),\quad M_2'=M_3-4\Gamma\lambda M_1+O(\sqrt\lambda),\quad M_3'=-6\Gamma\lambda M_2+O(\lambda).
+\]
+In the variable $\tau$\phantomsection\label{ntn:mu} the vector $(\mu_0,\mu_1,\mu_2,\mu_3)=(\lambda M_0,\sqrt\lambda M_1,M_2,M_3/\sqrt\lambda)$ therefore satisfies
+\[
+\mu_0'=3\mu_1,\ \ \mu_1'=2\mu_2-2\Gamma\mu_0+O(1),\ \ \mu_2'=\mu_3-4\Gamma\mu_1+O(1),\ \ \mu_3'=-6\Gamma\mu_2+O(1),
+\]
+with initial value $(0,0,1/3,0)$. Hence every $\mu_j$ is bounded. Part (iii) follows.
+
+\subsection{The closed system}\label{sec:closed}
+We now show that the variance of $n(t)$ is determined by the mean velocity up to a bounded error. By Taylor's formula once more, $e=\Gamma\lambda^2x^2/2+e_3$ with $\abs{e_3}\le\lambda^3\abs x^3/6$. Put\phantomsection\label{ntn:zeta} $\zeta_1=\EE[x\,q^n]+\lambda g\Sigma$ and $\zeta_2=K+\lambda gW$. Then
+\[
+\zeta_1=\lambda(g-\Gamma)\Sigma+\EE[xe],\qquad\EE[xe]=\tfrac12\Gamma\lambda^2M_0+\EE[xe_3],
+\]
+and $\abs{\EE[xe_3]}\le\lambda^3\alpha^2/6$, so $\zeta_1=O(\lambda)$. Similarly
+\[
+\zeta_2=\lambda(g-\Gamma)W+\tfrac12\Gamma\lambda^2\,(M_1+m/6)+\Real\ip{e_3\psi}{B\psi},
+\]
+and the last term is at most $\lambda^3\alpha\beta/6$, so $\zeta_2=O(\lambda^{3/2})$.
+
+In the variable $\tau$ set $w=\sqrt\lambda\,m$, $U=\lambda\Sigma$, $F=\dd U/\dd\tau$ and $\chi=2\tanh(\lambda/2)/\lambda=1+O(\lambda^2)$\phantomsection\label{ntn:w}. Note that $0\le w\le2\tau$ and $F=2\sqrt\lambda W=O(1)$. \Cref{lem:five} gives $\dd w/\dd\tau=2g$ and
+\begin{align*}
+\frac{\dd g}{\dd\tau}&=-\chi\Bigl(gw-\frac{\lambda}{2}gF+\sqrt\lambda\,\zeta_2\Bigr),\qquad
+\frac{\dd F}{\dd\tau}=2g^2+2D-4gU+4\zeta_1,\\
+\frac{\dd D}{\dd\tau}&=-2g(F-gw)+r_2,
+\end{align*}
+where\phantomsection\label{ntn:ZY} $r_2=2(\chi-1)g^2w-\lambda\chi g^2F+4\lambda^{-1/2}\zeta_2(1+\lambda\chi g/2)=O(\lambda)$. Let $Z=U-w^2/4$ and $Y=F-gw$. Then $\dd Z/\dd\tau=Y$, $\dd D/\dd\tau=-2gY+r_2$ and $\dd Y/\dd\tau=-4gZ+2D+r_1$ with
+\[
+r_1=4\zeta_1+(\chi-1)gw^2-\tfrac12\chi\lambda gFw+\chi\sqrt\lambda\,\zeta_2w=O(\lambda).
+\]
+All of $Z$, $Y$, $D$ vanish at $\tau=0$ and $0\le g\le1$, so Gronwall's inequality gives
+\begin{equation}\label{eq:ZYD}
+Z,\;Y,\;D=O(\lambda).
+\end{equation}
+In particular $\Sigma=w^2/(4\lambda)+O(1)$, that is, $\Var n(t)=m(t)^2/4+O(1)$.
+
+\subsection{Conclusion}\label{sec:conclusion}
+By \eqref{eq:I4}, $g=(4/s^2-m^2-D)^{1/2}-(1+q)/s$. Hence, with $g_0$ as in \eqref{eq:M}, one has $0\le g_0\bigl(w/\sqrt\lambda\bigr)-g\le Ds/(2(1+q))=O(\lambda^2)$. The function $W_c=\sqrt\lambda M$\phantomsection\label{ntn:Wc} solves $\dd W_c/\dd\tau=2g_0(W_c/\sqrt\lambda)$, and $w\mapsto 2g_0(w/\sqrt\lambda)$ has derivative of modulus at most $w$, because $s/(1+q)=\tanh(\lambda/2)$. Hence $\abs{w-W_c}=O(\lambda^2)$, and
+\[
+X(t)-\av{n(t)}=\frac1\lambda\int_0^\tau (W_c-w)\,\dd\sigma=O(\lambda).
+\]
+With \cref{prop:X} this is (iv). To expand $X$, note that $s^2M^2/4\le s(3+q)/4<3/4$, so uniformly
+\[
+g_0=1-\frac{sW_c^2}{4\lambda}-\frac{s^3W_c^4}{64\lambda^2}+\dots,\qquad
+\frac{\dd W_c}{\dd\tau}=2-\frac{W_c^2}{2}+\lambda\Bigl(\frac{W_c^2}{4}-\frac{W_c^4}{32}\Bigr)+O(\lambda^2).
+\]
+Thus\phantomsection\label{ntn:wone} $W_c=w_0+\lambda w_1+O(\lambda^2)$ with $w_0=2\tanh\tau$ and $w_1'+2(\tanh\tau)w_1=\frac12(1-\cosh^{-4}\tau)$, $w_1(0)=0$, whose solution is
+\[
+w_1=\frac14\Bigl(\tanh\tau+\frac{\tau}{\cosh^2\tau}-\frac{2\tanh\tau}{\cosh^2\tau}\Bigr).
+\]
+Since $\int_0^\tau w_1=(\tau\tanh\tau-\tanh^2\tau)/4$, (i) follows from (iv). Part (ii) follows from $\Sigma=w^2/(4\lambda)+O(1)$ and $w=2\tanh\tau+\lambda w_1+O(\lambda^2)$. Part (v) follows from $g=1-w^2/4+O(\lambda)$ and \eqref{eq:ZYD}. \qed
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_correction}
+\caption{Numerical values for $J=1$. Left: $\av n-(2/\lambda)\log\cosh\tau$ for four values of $\lambda$ and the limit of \cref{thm:correction}(i). Right: $\Var n-\tanh^2\tau/\lambda$, which stays bounded as $\lambda\to0$. A formula for its limit is given at physics level in \cite[eq.~(7.7)]{AB}.}
+\label{fig:correction}
+\end{figure}
+
+Parts (i) and (iii) of \cref{thm:correction} are tested in \cref{fig:third}. The rescaled third moment $\lambda\av{(n-\av n)^3}$ stays bounded as $\lambda$ decreases, and the remainder left in (i) after the first correction, divided by $\lambda$, settles on one curve, which is the size of error that (i) states.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_third}
+\caption{$J=1$, four values of $\lambda$. Left: $\lambda$ times the third central moment. Right: $\bigl(\av n-(2/\lambda)\log\cosh\tau-\tfrac14(\tau\tanh\tau-\tanh^2\tau)\bigr)/\lambda$.}
+\label{fig:third}
+\end{figure}
+
+\section{An exact formula and bounds valid for longer times}\label{sec:exact}
+
+Let $H_n(x\,|\,q)$ be the continuous $q$-Hermite polynomials \cite[\S3.26]{KoekoekSwarttouw} and \phantomsection\label{ntn:poch}$(a;q)_n$ the $q$-Pochhammer symbol. Put \phantomsection\label{ntn:theta}$x=\cos\theta$ and
+\phantomsection\label{ntn:rho}%
+\begin{equation}\label{eq:rho}
+\rho(\theta)=\frac{(q;q)_\infty}{2\pi}\,\bigl\lvert(e^{2\ii\theta};q)_\infty\bigr\rvert^2,\qquad P_n(x)=\frac{H_n(x\,|\,q)}{\sqrt{(q;q)_n}}.
+\end{equation}
+The $P_n$ are orthonormal for $\rho(\theta)\,\dd\theta$ on $(0,\pi)$ \cite[eq.~(3.26.2)]{KoekoekSwarttouw} and satisfy $cxP_n=b_{n+1}P_{n+1}+b_nP_{n-1}$ \cite[eq.~(3.26.3)]{KoekoekSwarttouw}. So $H$ is multiplication by $cx$ in this basis, and
+\begin{equation}\label{eq:expansion}
+e^{-\ii tcx}=\sum_{n\ge0}\psi_t(n)\,P_n(x),\qquad\psi_t(n)=\ip{\delta_n}{\psi_t}=\int_0^\pi e^{-\ii tc\cos\theta}P_n(\cos\theta)\,\rho(\theta)\,\dd\theta .
+\end{equation}
+
+\begin{theorem}\label{thm:exact}
+With $\Omega=J\sqrt{e^\lambda-1}$\phantomsection\label{ntn:Omega},
+\[
+\av{q^{-n(t)}}=1+\int_0^\pi\frac{\sinh^2(\Omega t\sin\theta)}{\sin^2\theta}\,\rho(\theta)\,\dd\theta .
+\]
+\end{theorem}
+
+\begin{proof}
+Let $\Dq$\phantomsection\label{ntn:Dq} be the Askey--Wilson operator $\delta_qf/\delta_qx$, where $\delta_qf(e^{\ii\theta})=f(q^{1/2}e^{\ii\theta})-f(q^{-1/2}e^{\ii\theta})$ and $\delta_qx=-2\ii S\sin\theta$ with $S=\sinh(\lambda/2)$ \cite[\S3.26]{KoekoekSwarttouw}. Apply $\delta_q$ to the generating function \cite[eq.~(3.26.5)]{KoekoekSwarttouw}
+\[
+\mathcal G(u,x)=\sum_{n\ge0}\frac{H_n(x\,|\,q)}{(q;q)_n}u^n=\frac1{(ue^{\ii\theta};q)_\infty(ue^{-\ii\theta};q)_\infty}.
+\]
+The two terms differ by one factor each, and one finds $\Dq\mathcal G(u,\cdot)=(v/S)\,\mathcal G(v,\cdot)$ with $v=uq^{-1/2}$. Comparing coefficients and using $S=s\,q^{-1/2}/2$ gives $\Dq P_n=2q^{-(n-1)/2}s^{-1}\sqrt{1-q^n}\,P_{n-1}$. The series \eqref{eq:expansion} may be differentiated term by term, because $\psi_t(n)$ decays factorially. By orthonormality
+\[
+\int_0^\pi\abs{\Dq e^{-\ii tcx}}^2\rho\,\dd\theta=\frac{4q}{s^2}\sum_{n\ge1}p_n(t)\,(q^{-n}-1).
+\]
+On the other hand, $x(q^{\pm1/2}e^{\ii\theta})=x\cosh(\lambda/2)\mp\ii S\sin\theta$, so
+\[
+\Dq e^{-\ii tcx}=e^{-\ii tcx\cosh(\lambda/2)}\,\frac{\sinh(tcS\sin\theta)}{\ii S\sin\theta},
+\]
+and $tcS=\Omega t$, $S^2=s^2/(4q)$. Comparing the two expressions gives the formula.
+\end{proof}
+
+\begin{corollary}\label{cor:concentration}
+One has $\av{q^{-n(t)}}\le\cosh^2(\Omega t)$. With $\Lambda=\lambda(n(t)-\av{n(t)})$,
+\[
+\EE\bigl[e^{\Lambda}-1-\Lambda\bigr]\le e^{2(\Omega-J\sqrt\lambda)t}-1 .
+\]
+Consequently, if $q\to1$ and $t=t(q)$ with $Jt=o(\lambda^{-3/2})$, then $\lambda\,n(t)-2\log\cosh(J\sqrt\lambda\,t)\to0$ in probability.
+\end{corollary}
+
+\begin{proof}
+By convexity $\sinh(y\sin\theta)\le\sin\theta\,\sinh y$, which gives the first bound. Next, $\EE\Lambda=0$ and $\EE e^{\Lambda}=\av{q^{-N}}q^{\av n}$, while $q^{\av n}\le q^{\ell_\lambda}=\cosh^{-2}(J\sqrt\lambda\,t)$. The bound $\cosh(u+d)\le e^d\cosh u$ holds for $u,d\ge0$. Here $\Omega-J\sqrt\lambda=O(J\lambda^{3/2})$, so the right side tends to $0$; since $e^\Lambda-1-\Lambda\ge0$ vanishes only at $0$, $\Lambda\to0$ in probability. Finally $0\le\lambda\av{n}-2\log\cosh(J\sqrt\lambda\,t)\le(\lambda/s-1)\,2J\sqrt\lambda\,t\to0$ by \cref{thm:twosided}.
+\end{proof}
+
+At times of order $\lambda^{-3/2}$ the concentration appears to stop: numerically $\Var(\lambda n)$ at $Jt=2\lambda^{-3/2}$ equals $0.605$, $0.544$ and $0.520$ for $q=0.8$, $0.9$ and $0.95$.
+
+\begin{proposition}\label{prop:variance}
+For all $t\ge0$ and $0<q<1$,
+\[
+\frac{\tanh^2(J\sqrt\lambda\,t)}{\lambda}\le\Var n(t)\le J^2t^2\min\Bigl(1+\frac\lambda3,\,3\Bigr).
+\]
+\end{proposition}
+
+\begin{proof}
+The uncertainty relation for $H$ and $N$ gives $\abs m\le2J\sqrt{\Var n(t)}$, a speed limit of the type in \cite[eqs.~(2) and (15)]{HCMC}. Combine it with \eqref{eq:mlower} and $\av n\ge\ell_\lambda$. For the upper bound, $\frac{\dd}{\dd t}\sqrt{\Var n(t)}\le\sqrt{\Var A}$. By \cref{lem:identities}, \eqref{eq:mlower} and $g\ge q^{\av n}$,
+\[
+\frac{\Var A}{J^2}\le\frac{3+q-2(1+q)g}{s}-\frac{4(1-g)}{\lambda}.
+\]
+The right side is linear in $g\in[0,1]$. It equals $1$ at $g=1$, and $1+2\coth(\lambda/2)-4/\lambda$ at $g=0$, which is at most $\min(1+\lambda/3,3)$ since $\coth y\le 1/y+\min(y/3,1)$.
+\end{proof}
+
+\Cref{fig:exact} compares the formula of \cref{thm:exact}, evaluated by quadrature, with the sum over sites of the computed law, and shows the two bounds of \cref{prop:variance}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_exact}
+\caption{$J=1$. Left: $\av{q^{-n(t)}}$ from the integral of \cref{thm:exact} (lines) and from the law of $n(t)$ (dots), with the bound $\cosh^2\Omega t$ of \cref{cor:concentration}. Right: $\Var n(t)$ with the lower bound $\tanh^2(\sqrt\lambda t)/\lambda$ (dotted) and $J^2t^2$, which the upper bound of \cref{prop:variance} exceeds by a factor at most $3$.}
+\label{fig:exact}
+\end{figure}
+
+\section{Late times}\label{sec:late}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_late}
+\caption{$J=1$. Left: distribution function of $n(t)/t$ at $q=0.5$, $t=200$, and of $V$. Middle: $v_qt-\av n$ for three values of $q$; the horizontal lines are $C_q$. Right: $\av{n_L(s_0L)}/L$ against $s_0=t/L$ at $q=0.5$ for two values of $L$ and the limit $\EE\tri(s_0V)$.}
+\label{fig:late}
+\end{figure}
+
+Here $q$ is fixed. Let $\theta$ have density $\rho$, let \phantomsection\label{ntn:V}$V=c\sin\theta$, and let \phantomsection\label{ntn:Phi}$\Phi(\theta)=\arg(e^{2\ii\theta};q)_\infty$, continuous on $(0,\pi)$. Set \phantomsection\label{ntn:vC}$v_q=\EE V$ and $C_q=\EE\,\Phi'(\theta)$.
+
+\begin{theorem}\label{thm:late}
+As $t\to\infty$:
+\begin{enumerate}
+\item[(a)] $n(t)/t\to V$ in law, with convergence of the first two moments, and $\EE V^2=J^2(3+q)/(1-q)$;
+\item[(b)] $\av{n(t)}=v_qt-C_q+o(1)$;
+\item[(c)] $v_qt-C_q\le\av{n(t)}\le v_qt$ for every $t\ge0$;
+\item[(d)] $\Var n(t)=t^2\Var V-2t\,\Cov(V,\Phi'(\theta))+o(t)$.
+\end{enumerate}
+Moreover
+\begin{align*}
+v_q&=\frac{4J}{\pi\sqrt{1-q}}\Bigl[1+\sum_{k\ge1}(-1)^{k+1}\frac{q^{k(k-1)/2}(1+q^k)}{4k^2-1}\Bigr],\\
+C_q&=1+\sum_{k\ge1}(-1)^{k-1}\frac{q^{k(k+1)/2}(1+q^k)}{1-q^k}.
+\end{align*}
+\end{theorem}
+
+The limit law in (a) and the slope in (b) are obtained by stationary phase in \cite[eq.~(8.5) and appendix~B]{AB}, and the series for $v_q$ is \cite[eq.~(7.17)]{Qu}. The series agrees numerically with the slope of \cite[eqs.~(1.18)--(1.20)]{AB}: at $\lambda=1/4$, $J=1$, one has $v_q=4.1296588887471$, which differs from the perturbative resummation (1.19) by $-8.18\cdot10^{-12}$, close to the leading non-perturbative term $-8.61\cdot10^{-12}$ of (1.20). Also $-C_q$ agrees with the constant $A_0$ of (1.18): at $\lambda=1/4$ the sum of $C_q$ and the terms of $A_0$ through $\lambda^4$ is $2.1\cdot10^{-6}$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_reflect}
+\caption{$J=1$, $q=0.5$, $L=120$. Grey: the probability of site $n$ at time $s_0L$, multiplied by $L$ (dark is large). Dashed: the front $\tri(cs_0)$. Full line: $\av{n_L(s_0L)}/L$.}
+\label{fig:reflect}
+\end{figure}
+\begin{proof}[Proof of \cref{thm:late}]
+\emph{The series and the second moment.} By Jacobi's triple product,
+\[
+\rho(\theta)=\frac1\pi\Bigl[1+\sum_{k\ge1}(-1)^kq^{k(k-1)/2}(1+q^k)\cos2k\theta\Bigr].
+\]
+Since $\int_0^\pi\sin\theta\cos2k\theta\,\dd\theta=-2/(4k^2-1)$, this gives $v_q$. For $\theta\in(0,\pi)$ one has $\arg(1-e^{2\ii\theta})=\theta-\pi/2$, and expanding the other factors gives $\Phi'(\theta)=1-2\sum_{j\ge1}q^j(1-q^j)^{-1}\cos2j\theta$, whence $C_q$. Finally $\EE\cos^2\theta=\av{H^2}/c^2=s/4$, so $\EE V^2=c^2-J^2$.
+
+\emph{Uniform asymptotics.} Write $H_n/(q;q)_n$ as a contour integral of $\mathcal G(u,x)u^{-n-1}$ and move the contour to $\abs u=q^{-1/2}$. The poles crossed are $u=e^{\pm\ii\theta}$, and one finds, uniformly in $\theta$ and also after one derivative in $\theta$,
+\begin{equation}\label{eq:qhas}
+\frac{H_n(\cos\theta\,|\,q)}{(q;q)_n}=\frac{2}{(q;q)_\infty}\Real\frac{e^{\ii n\theta}}{(e^{-2\ii\theta};q)_\infty}+O(q^{n/2}).
+\end{equation}
+Put \phantomsection\label{ntn:calA}$\mathcal A(\theta)=(q;q)_\infty^{1/2}(e^{2\ii\theta};q)_\infty$ for $\theta\in[-\pi,\pi]$. Then $\abs{\mathcal A(\theta)}^2=2\pi\rho(\abs\theta)$, $\mathcal A(-\theta)=\overline{\mathcal A(\theta)}$, and $\mathcal A$ vanishes at $0$ and $\pm\pi$. Inserting \eqref{eq:qhas} into \eqref{eq:expansion} gives\phantomsection\label{ntn:In}
+\[
+\psi_t(n)=\frac1{2\pi}\int_{-\pi}^{\pi}\mathcal A(\theta)\,e^{\ii n\theta-\ii tc\cos\theta}\,\dd\theta+R_n(t),
+\]
+where $\abs{R_n(t)}\le Cq^{n/2}$ uniformly in $t$, and $R_n(t)\to0$ as $t\to\infty$ by the Riemann--Lebesgue lemma. Split the integral into the parts over $(0,\pi)$ and $(-\pi,0)$, called $I^+_n$ and $I^-_n$.
+
+\emph{The non-stationary part.} For $n\ge1$ the phase\phantomsection\label{ntn:varphi} $\varphi=n\theta-tc\cos\theta$ has $\varphi'=n+tc\sin\theta\ge n$ on $(0,\pi)$ and $\abs{\varphi'''}\le\varphi'$. Integrate by parts twice; the first boundary terms vanish with $\mathcal A$, the second are $O(n^{-2})$, and the remaining integrand is $((\mathcal A/\varphi')'/\varphi')'e^{\ii\varphi}$. Each of its terms is $O(n^{-2})$ in $L^1$, using $\int\abs{\varphi''}\varphi'^{-3}\le n^{-2}$ and $\abs{\mathcal A}\,\abs{\varphi''}\le C\varphi'$. Hence $\abs{I^+_n}\le C/n^2$ uniformly in $t$, and likewise $\abs{I^-_{-n}}\le C/n^2$. So\phantomsection\label{ntn:eta}
+\[
+\psi_t(n)=I^-_n+\eta_n,\qquad\abs{\eta_n}\le C/(1+n^2),\qquad\eta_n\to0\quad(n\ge0\ \text{fixed},\ t\to\infty).
+\]
+
+\emph{The stationary part.} Let\phantomsection\label{ntn:Bt} $\mathcal B_t=\mathcal A\,1_{(-\pi,0)}\,e^{-\ii tc\cos\theta}$, a continuous and piecewise $C^1$ function on the circle; here $1_{(-\pi,0)}$ is the indicator of the interval. Its Fourier coefficients are the numbers $I^-_n$, $n\in\mathbb Z$. By Parseval's identity $\sum_n\abs{I^-_n}^2=1$, and
+\[
+\sum_nn\abs{I^-_n}^2=\frac{\ii}{2\pi}\int \mathcal B_t'\,\overline{\mathcal B_t},\qquad\sum_nn^2\abs{I^-_n}^2=\frac1{2\pi}\int\abs{\mathcal B_t'}^2 .
+\]
+Since $\arg\mathcal A=\Phi$ on $(0,\pi)$, these give
+\begin{gather*}
+\sum_nn\abs{I^-_n}^2=t\,\EE V-\EE\,\Phi'(\theta),\\
+\sum_nn^2\abs{I^-_n}^2=\EE\bigl(tV-\Phi'(\theta)\bigr)^2+\frac14\int_0^\pi\frac{\rho'^2}{\rho}\,\dd\theta .
+\end{gather*}
+
+\emph{Conclusion.} The terms with $n<0$ tend to $0$ in both sums, by the bound on $I^-_{-n}$ and dominated convergence. In $\sum_{n\ge0}n\abs{I^-_n+\eta_n}^2$ the term $\sum n\abs{\eta_n}^2$ tends to $0$. In the cross term, the part with $n\le n_0$ tends to $0$ because $I^-_n\to0$ for fixed $n$, and the rest is $O(n_0^{-1/2})$ by the Cauchy--Schwarz inequality. This gives (b). For the second moment $\sum n^2\abs{\eta_n}^2\to0$, and the cross term is bounded by $C\sum_n\abs{I^-_n}$. Splitting at $n=t$ and using $\sum n^2\abs{I^-_n}^2=O(t^2)$ shows that this is $O(t^{1/2})$. This gives (d). For (a), $\sum_ne^{\ii\xi n/t}\abs{I^-_n}^2=\frac1{2\pi}\int\overline{\mathcal B_t(\theta)}\,\mathcal B_t(\theta-\xi/t)\,\dd\theta$, which tends to $\EE e^{\ii\xi V}$ by dominated convergence, and $\sum_n\abs{\psi_t(n)-I^-_n}^2\to0$ on $n\ge0$. For (c), $m'=2J^2g\ge0$, so $m$ increases; by (b) its limit is $v_q$. Hence $m\le v_q$, and $\av{n(t)}-v_qt$ decreases from $0$ to its limit $-C_q$.
+\end{proof}
+
+\begin{remark}\label{rem:varV}
+As $q\to1$ one has $\Var V=J^2(1-q)(1+o(1))/8$. Indeed $H=c\cos\theta$ tends in law, with all moments, to a centred Gaussian of variance $J^2$, and $c\,(c-V)=cH^2/(c+V)$ tends to $H^2/2$, so $\Var V\approx\Var(H^2)/(4c^2)$. Thus the spread $t^2\Var V$ becomes comparable with the variance $1/\lambda$ of \cref{thm:correction}(ii) only when $Jt$ is of order $1/\lambda$. The value $J^2(1-q)/8$ is the leading term of \cite[eq.~(8.20)]{AB}.
+\end{remark}
+
+\section{The chain with finitely many sites}\label{sec:finite}
+
+Let \phantomsection\label{ntn:HL}$H_L$ be the restriction of $H$ to the sites $0,\dots,L-1$, let $n_L(t)$ have the law $\abs{\ip{\delta_n}{e^{-\ii tH_L}\delta_0}}^2$, and let \phantomsection\label{ntn:tri}$\tri(y)$ be the distance from $y$ to the set $2\mathbb Z$.
+
+\begin{theorem}\label{thm:finite}
+For every $s_0>0$, as $L\to\infty$, $n_L(s_0L)/L\to\tri(s_0V)$ in law. The average over all times of the law of $n_L(t)/L$ converges to the uniform law on $[0,1]$.
+\end{theorem}
+
+\begin{proof}
+The eigenvalues of $H_L$ are $cx_j$, where $x_j=\cos\theta_j$\phantomsection\label{ntn:wj} are the zeros of $P_L$, and the normalised eigenvectors are $u_j(n)=\sqrt{\omega_j}P_n(x_j)$ with the Gauss weights $\omega_j=1/\sum_{n<L}P_n(x_j)^2$. So $e^{-\ii tH_L}\delta_0=\sum_j\sqrt{\omega_j}e^{-\ii tcx_j}u_j$, and $\sum_j\omega_jf(\theta_j)\to\int_0^\pi f\rho$ for continuous $f$. Fix $\varepsilon>0$. For $\theta\in[\varepsilon,\pi-\varepsilon]$, \eqref{eq:qhas} reads\phantomsection\label{ntn:En}
+\[
+P_n(\cos\theta)=\sqrt{\frac{2}{\pi\rho(\theta)}}\cos\bigl(n\theta+\Phi(\theta)\bigr)+E_n(\theta),\qquad\abs{E_n},\abs{E_n'}\le C_\varepsilon q^{n/4}.
+\]
+Hence the zeros there satisfy $L\theta_j+\Phi(\theta_j)=\pi(k_j+1/2)+O(q^{L/4})$ with consecutive integers \phantomsection\label{ntn:kj}$k_j$, so $\theta_{j+r}-\theta_j=\pi r/L+O(L^{-2})$ for fixed $r$, and $\omega_j=\pi\rho(\theta_j)L^{-1}(1+O(L^{-1}))$. Inserting these three facts gives, for fixed $r$ and bulk indices,\phantomsection\label{ntn:dj}
+\[
+\cos(\pi rN/L)\,u_j=\tfrac12(u_{j+r}+u_{j-r})+d_j,\qquad\norm{d_j}=O(1/L).
+\]
+Call $j$ a bulk index if $\theta_j\in[2\varepsilon,\pi-2\varepsilon]$. The other indices carry total weight $O(\varepsilon)$, and since the $u_j$ are orthonormal they contribute to $e^{-\ii tH_L}\delta_0$ a vector of norm $O(\varepsilon^{1/2})$. The errors $d_j$ contribute at most $\sum_j\sqrt{\omega_j}\,\norm{d_j}=O(L^{-1/2})$. Now take $t=s_0L$. Then $tc(x_{j\pm r}-x_j)=\mp\pi rs_0c\sin\theta_j+O(s_0/L)$, and taking the inner product with $e^{-\ii tH_L}\delta_0$ gives
+\[
+\EE\cos\bigl(\pi r\,n_L(s_0L)/L\bigr)=\sum_{j\ \mathrm{bulk}}\omega_j\cos(\pi rs_0c\sin\theta_j)+O(\varepsilon^{1/2})+o(1).
+\]
+Let $L\to\infty$ and then $\varepsilon\to0$. The limit is $\EE\cos(\pi rs_0V)=\EE\cos(\pi r\tri(s_0V))$. Cosines $\cos\pi ry$ span a dense subspace of $C[0,1]$, which proves the first statement. For the time average, the eigenvalues are simple, so the averaged probability of site $n$ is $\sum_j\omega_ju_j(n)^2$. For bulk $j$ and continuous $f$, $\sum_{n<L}f(n/L)u_j(n)^2\to\int_0^1f$ by the asymptotics above, and $\sum_j\omega_j=1$.
+\end{proof}
+
+\Cref{fig:late} illustrates \cref{thm:late,thm:finite}.
+
+
+\Cref{fig:reflect} shows the law of $n_L(s_0L)/L$ itself. The wave packet leaves the empty state with the maximal speed $c=2J/\sqrt{1-q}$, is reflected at both ends and spreads; by \cref{thm:finite} its position is $\tri(s_0V)$ in the limit, and the mean follows this law and not the front.
+
+
+\section{Open problems}\label{sec:open}
+
+\begin{enumerate}
+\item[(1)] Is $\Var A\le J^2$ for all $q$ and $t$? Equivalently, is $m^2\ge 2J^2(1+q)(1-\av{q^N})/(1-q)$? This would give $\av{n(t)}\ge\frac{1+q}{1-q}\log\cosh\bigl(Jt\sqrt{2(1-q)/(1+q)}\bigr)$ and $\Var n(t)\le J^2t^2$. The proof of \cref{lem:robertson} does not give this, since the uncertainty relation bounds $\Var A$ only from below. The lower bound \eqref{eq:mlower} for $m^2$, combined with $q^{\av n}\le\av{q^N}$, gives the required inequality only up to the factor $\lambda(1+q)/(2(1-q))>1$. Numerically, $\Var A\le J^2$ holds in all cases computed, with $10^{-6}\le q\le0.99$ and $0.05\le Jt\le32$.
+\item[(2)] Does the difference between $\Var n(t)$ and $\Var(tV-\Phi'(\theta))+\frac14\int_0^\pi\rho'^2/\rho$ converge as $t\to\infty$, and to what? The proof of \cref{thm:late} controls the interaction between the stationary and non-stationary parts of $\psi_t(n)$ only up to $O(t^{1/2})$, so it cannot see a term of order one. Numerically, at $Jt=640$, the difference is close to $-0.131$ at $q=0.3$ and $-0.014$ at $q=0.5$, and smaller than $10^{-6}$ in modulus at $q=0.8$.
+\item[(3)] Over what range of $\tau$ does the expansion in \cref{thm:correction}(i) hold? The constants of \eqref{eq:second} and of the Gronwall steps that follow grow exponentially in $\tau$, because these arguments do not use the signs of the coefficients. An error $O(\lambda)$ should not be expected up to $\tau$ of order $1/\lambda$. Take $J=1$. By \cref{thm:late}(c) one has $\av{n(t)}\ge v_qt-C_q$, and the expansion \cite[eq.~(1.19)]{AB} reads in the present variables $v_q/\sqrt\lambda=2/\lambda+1/4+7\lambda/192+\dots$, whose third term contributes $7\lambda\tau/192$ to $v_qt$. Is the error at most $C\lambda(1+\tau)$ for $\tau\le c_0/\lambda$, with \phantomsection\label{ntn:czero}a small constant $c_0$?
+\item[(4)] Are the higher terms of \cite[eqs.~(7.4) and (7.7)]{AB} asymptotic expansions of $\av{n(t)}$ and $\Var n(t)$? The next order needs the fourth and higher centred moments to leading order, and the proof of \cref{thm:correction} does not give them, since it only bounds them.
+\item[(5)] Are there analogues of \cref{thm:twosided,thm:correction} at finite temperature, where $\delta_0$ is first evolved in imaginary time, and for the chord number in the presence of matter \cite{Xu}? The Ehrenfest relation holds for any state. The proofs of the two theorems do not carry over, since they use $\av H=0$ and $\av{H^2}=J^2$ in the uncertainty relation and the initial values $m(0)=0$, $\av{q^N}=1$ in the comparison arguments. For a thermal initial state, $\av H$ and $\av{q^N}$ at $t=0$ take other values.
+\end{enumerate}
+
+\section*{Data and code availability}
+No data were used. The numerical values and figures are computed by diagonalising long truncations of the matrix of $H$, by a Chebyshev expansion of $e^{-\ii tH}\delta_0$, and by integrating the differential equations of \cref{sec:ineq,sec:bounds}, in double precision with NumPy, SciPy and Matplotlib, except that the values of $v_q$ at $\lambda=1/4$ are computed with \texttt{mpmath} at $50$ digits. The programs accompany the source of this paper: \texttt{figures.py}, \texttt{figures\_checks.py} and \texttt{walk.py} for the figures, and the files \texttt{check\_*.py} for the numerical tests of the statements.
+The programs, the source files and the compiled paper are at
+\url{https://github.com/yspennstate/dssyk-chord-number-bounds}. The research methodology is documented at
+\url{https://github.com/yspennstate/math-brain-public}, and the Math Brain research atlas is at
+\url{https://yspennstate.github.io/math-brain/}.
+
+\section*{Acknowledgments}
+The author acknowledges the \href{https://github.com/yspennstate/math-brain-public}{Math Brain}~\cite{MathBrain,MathBrainPaper} and \href{https://github.com/yspennstate/brain-framework-public}{Brain Framework}~\cite{BrainFramework}
+research infrastructure used during this study.
+
+\section*{Funding}
+The research presented in this paper was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation programme (grant agreement No.~101041711), by the Simons Foundation as part of the
+Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Convex Nexus Capital, by the Israel Science Foundation (grant number 2258/19), by the Israel Science Foundation (ISF Grant 4101/25), and by Axia
+through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education credits program (credit 530550103).
+
+\section*{Declaration of competing interest}
+The author holds equity in Convex Nexus Capital and has a management role at Convex Nexus Capital. Convex Nexus Capital is included in the funding declaration above.
+
+\clearpage
+\section*{Declaration of generative AI and AI-assisted technologies}
+This paper is part of a broader research project on AI proving problems. Claude agents (Claude Sonnet 5.6, Anthropic) found the proofs of \cref{prop:general,prop:X,prop:variance} and \cref{thm:twosided,thm:correction,thm:exact,thm:late,thm:finite}, wrote the programs, made the figures and prepared the manuscript. A further Claude agent (Claude Sonnet 5.6) read every proof again, tested the inequalities and error terms with a separate program, compared the equation numbers quoted from other papers with the texts of those papers and edited the open problems and the end matter. No proof assistant was used, and no independent check by a person is claimed.
+The chord description is due to Berkooz, Isachenkov, Narovlansky and Torrents \cite{BINT}, its bulk reading to Lin \cite{Lin} and to Rabinovici, S\'anchez-Garrido, Shir and Sonner \cite{RSSS}, the Ehrenfest relation for Krylov chains to Erdmenger, Jian and Xian \cite{EJX}, the one-loop correction and its higher terms to the works cited in \cref{sec:intro}, the stationary-phase form of the late-time limit law to Alfinito and Beccaria \cite{AB}, and the series for the late-time slope to Qu \cite{Qu}. The contribution here is the proof of the bounds and of the first correction with error terms, and the exact formula and limit theorems of \cref{sec:exact,sec:late,sec:finite}. The author directed the work. The author takes full responsibility for the mathematical claims, citations and any remaining errors.
+
+\clearpage
+\begin{thebibliography}{99}
+\bibitem{AB} E.~Alfinito and M.~Beccaria, \emph{Higher-loop wormhole length in sine-dilaton gravity from DSSYK Krylov complexity}, arXiv:2606.20220 (2026).
+\bibitem{BCMW} V.~Balasubramanian, P.~Caputa, J.~M.~Magan and Q.~Wu, \emph{Quantum chaos and the complexity of spread of states}, Phys. Rev. D \textbf{106} (2022) 046007, arXiv:2202.06957.
+\bibitem{BINT} M.~Berkooz, M.~Isachenkov, V.~Narovlansky and G.~Torrents, \emph{Towards a full solution of the large $N$ double-scaled SYK model}, JHEP \textbf{03} (2019) 079, arXiv:1811.02584.
+\bibitem{BGPRS} L.~Bossi, L.~Griguolo, J.~Papalini, L.~Russo and D.~Seminara, \emph{Sine-dilaton gravity vs double-scaled SYK: exploring one-loop quantum corrections}, JHEP \textbf{06} (2025) 152, arXiv:2411.15957.
+\bibitem{Chakraborty} D.~Chakraborty, \emph{Universality and emergent classicality in Krylov space}, arXiv:2611.03188 (2026).
+\bibitem{ChLoschmidt} D.~Chakraborty, \emph{Krylov complexity from Loschmidt amplitude}, arXiv:2607.10921 (2026).
+\bibitem{EJX} J.~Erdmenger, S.-K.~Jian and Z.-Y.~Xian, \emph{Universal chaotic dynamics from Krylov space}, JHEP \textbf{08} (2023) 176, arXiv:2303.12151.
+\bibitem{GNV} A.~Goel, V.~Narovlansky and H.~Verlinde, \emph{Semiclassical geometry in double-scaled SYK}, JHEP \textbf{11} (2023) 093, arXiv:2301.05732.
+\bibitem{HCMC} N.~H\"ornedal, N.~Carabba, A.~S.~Matsoukas-Roubeas and A.~del Campo, \emph{Ultimate speed limits to the growth of operator complexity}, Commun. Phys. \textbf{5} (2022) 207, arXiv:2202.05006.
+\bibitem{KoekoekSwarttouw} R.~Koekoek and R.~F.~Swarttouw, \emph{The Askey-scheme of hypergeometric orthogonal polynomials and its $q$-analogue}, Report 98-17, Delft University of Technology, arXiv:math/9602214 (1998).
+\bibitem{Lin} H.~W.~Lin, \emph{The bulk Hilbert space of double scaled SYK}, JHEP \textbf{11} (2022) 060, arXiv:2208.07032.
+\bibitem{MMDM} P.~Martinez-Azcona, M.~Meyer-M\"olleringhof, A.~del Campo and A.~S.~Matsoukas-Roubeas, \emph{On information propagation in Krylov subspaces}, arXiv:2610.03883 (2026).
+\bibitem{OkuyamaSuzuki} K.~Okuyama and K.~Suzuki, \emph{Correlators of double scaled SYK at one-loop}, JHEP \textbf{05} (2023) 117, arXiv:2303.07552.
+\bibitem{PCASA} D.~E.~Parker, X.~Cao, A.~Avdoshkin, T.~Scaffidi and E.~Altman, \emph{A universal operator growth hypothesis}, Phys. Rev. X \textbf{9} (2019) 041017, arXiv:1812.08657.
+\bibitem{Qu} L.-C.~Qu, \emph{A geodesic distance interpretation of Lanczos coefficients}, arXiv:2608.16982 (2026).
+\bibitem{RSSS} E.~Rabinovici, A.~S\'anchez-Garrido, R.~Shir and J.~Sonner, \emph{A bulk manifestation of Krylov complexity}, JHEP \textbf{08} (2023) 213, arXiv:2305.04355.
+\bibitem{StanfordSusskind} D.~Stanford and L.~Susskind, \emph{Complexity and shock wave geometries}, Phys. Rev. D \textbf{90} (2014) 126007, arXiv:1406.2678.
+\bibitem{Susskind} L.~Susskind, \emph{Computational complexity and black hole horizons}, arXiv:1402.5674 (2014).
+\bibitem{Xu} J.~Xu, \emph{On chord dynamics and complexity growth in double-scaled SYK}, JHEP \textbf{06} (2025) 259, arXiv:2411.04251.
+\bibitem{BrainFramework} Y.~Shmalo, \emph{Brain Framework}, public software repository, 2026, \url{https://github.com/yspennstate/brain-framework-public}.
+\bibitem{MathBrain} Y.~Shmalo, \emph{Math Brain}, public software repository, 2026, \url{https://github.com/yspennstate/math-brain-public}.
+\bibitem{MathBrainPaper} Y.~Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent mathematical research}, preprint, 2026, \url{https://doi.org/10.5281/zenodo.24156239}.
+\end{thebibliography}
+
+\clearpage
+\section*{Table of notation}\label{sec:notation}
+\begin{small}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.50\textwidth}>{\raggedright\arraybackslash}p{0.09\textwidth}>{\raggedright\arraybackslash}p{0.17\textwidth}@{}}
+\toprule
+Symbol & Meaning & Section & Defined at\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+$J$ & coupling constant & \mbox{\hyperref[sec:chain]{\S\ref*{sec:chain}}} & \mbox{\hyperref[ntn:J]{p.~\pageref*{ntn:J}}}\\
+$b_1^2$ & first squared hopping amplitude $J^2$ & \mbox{\hyperref[sec:chain]{\S\ref*{sec:chain}}} & \mbox{\hyperref[ntn:bone]{p.~\pageref*{ntn:bone}}}\\
+$q$ & chord crossing weight, $0<q<1$ & \mbox{\hyperref[sec:chain]{\S\ref*{sec:chain}}} & \mbox{\hyperref[ntn:q]{p.~\pageref*{ntn:q}}}\\
+$\lambda$, $s$ & deformation parameters $\lambda=-\log q$ and $s=1-q$ & \mbox{\hyperref[sec:chain]{\S\ref*{sec:chain}}} & \mbox{\hyperref[ntn:lambda]{p.~\pageref*{ntn:lambda}}}\\
+$\delta_0$, $\delta_n$ & states with $0$ and $n$ chords & \mbox{\hyperref[sec:chain]{\S\ref*{sec:chain}}} & \mbox{\hyperref[ntn:delta]{p.~\pageref*{ntn:delta}}}\\
+$N$ & chord number operator & \mbox{\hyperref[sec:chain]{\S\ref*{sec:chain}}} & \mbox{\hyperref[ntn:delta]{p.~\pageref*{ntn:delta}}}\\
+$a$, $a^*$, $b_n$ & lowering and raising operators and hopping amplitudes & \mbox{\hyperref[sec:chain]{\S\ref*{sec:chain}}} & \mbox{\hyperref[eq:ladder]{(\ref*{eq:ladder})}}, \mbox{\hyperref[eq:ladder]{p.~\pageref*{eq:ladder}}}\\
+$f(n)$ & $b_n^2$ for the chord chain & \mbox{\hyperref[sec:chain]{\S\ref*{sec:chain}}} & \mbox{\hyperref[ntn:f]{p.~\pageref*{ntn:f}}}\\
+$H$ & chord Hamiltonian $a+a^*$ & \mbox{\hyperref[sec:chain]{\S\ref*{sec:chain}}} & \mbox{\hyperref[ntn:H]{p.~\pageref*{ntn:H}}}\\
+$c$ & spectral edge $2J/\sqrt{1-q}$ & \mbox{\hyperref[sec:chain]{\S\ref*{sec:chain}}} & \mbox{\hyperref[ntn:c]{p.~\pageref*{ntn:c}}}\\
+$\psi_t$ & evolved empty state $e^{-\ii tH}\delta_0$, with components $\psi_t(n)$ & \mbox{\hyperref[sec:chain]{\S\ref*{sec:chain}}} & \mbox{\hyperref[ntn:psi]{p.~\pageref*{ntn:psi}}}\\
+$p_n(t)$ & probability of $n$ chords at time $t$ & \mbox{\hyperref[sec:chain]{\S\ref*{sec:chain}}} & \mbox{\hyperref[ntn:p]{p.~\pageref*{ntn:p}}}\\
+$n(t)$ & random chord number with law $p_n(t)$ & \mbox{\hyperref[sec:chain]{\S\ref*{sec:chain}}} & \mbox{\hyperref[ntn:n]{p.~\pageref*{ntn:n}}}\\
+$\av{\cdot}$, $\EE$ & expectation in $\psi_t$, and over the law of $n(t)$ or of $\theta$ & \mbox{\hyperref[sec:chain]{\S\ref*{sec:chain}}} & \mbox{\hyperref[ntn:av]{p.~\pageref*{ntn:av}}}\\
+$\Var$, $\Cov$ & variance and covariance & \mbox{\hyperref[sec:chain]{\S\ref*{sec:chain}}} & \mbox{\hyperref[ntn:Var]{p.~\pageref*{ntn:Var}}}\\
+$\Real$, $\ip\cdot\cdot$ & real part and inner product & \mbox{\hyperref[sec:chain]{\S\ref*{sec:chain}}} & \mbox{\hyperref[ntn:Var]{p.~\pageref*{ntn:Var}}}\\
+$A$ & velocity operator $\ii[H,N]$ & \mbox{\hyperref[sec:chain]{\S\ref*{sec:chain}}} & \mbox{\hyperref[ntn:A]{p.~\pageref*{ntn:A}}}\\
+$m(t)$ & mean velocity $\av A$ & \mbox{\hyperref[sec:chain]{\S\ref*{sec:chain}}} & \mbox{\hyperref[ntn:A]{p.~\pageref*{ntn:A}}}\\
+$g(t)$ & mean $\av{q^N}$ & \mbox{\hyperref[sec:chain]{\S\ref*{sec:chain}}} & \mbox{\hyperref[ntn:A]{p.~\pageref*{ntn:A}}}\\
+$h(N)$ & commutator weight $f(N+1)-f(N)$ & \mbox{\hyperref[sec:ineq]{\S\ref*{sec:ineq}}} & \mbox{\hyperref[ntn:hN]{p.~\pageref*{ntn:hN}}}\\
+$F$, $x(t)$ & function giving $b_n^2$ in a general chain and its comparison curve & \mbox{\hyperref[sec:ineq]{\S\ref*{sec:ineq}}} & \mbox{\hyperref[prop:general]{Prop.~\ref*{prop:general}}}, \mbox{\hyperref[prop:general]{p.~\pageref*{prop:general}}}\\
+$h$, $y(t)$ & function giving $b_{n+1}^2-b_n^2$ and its comparison curve & \mbox{\hyperref[sec:ineq]{\S\ref*{sec:ineq}}} & \mbox{\hyperref[ntn:hy]{p.~\pageref*{ntn:hy}}}\\
+$\Theta$ & inverse of the curve $x$ & \mbox{\hyperref[sec:ineq]{\S\ref*{sec:ineq}}} & \mbox{\hyperref[ntn:Theta]{p.~\pageref*{ntn:Theta}}}\\
+$\ell_r(t)$ & curve $(2/r)\log\cosh(J\sqrt r\,t)$ & \mbox{\hyperref[sec:bounds]{\S\ref*{sec:bounds}}} & \mbox{\hyperref[ntn:ell]{p.~\pageref*{ntn:ell}}}\\
+$X$, $M$ & sharper upper curve and its velocity & \mbox{\hyperref[sec:bounds]{\S\ref*{sec:bounds}}} & \mbox{\hyperref[ntn:X]{p.~\pageref*{ntn:X}}}\\
+$g_0$ & function on the right of the equation for $M$ & \mbox{\hyperref[sec:bounds]{\S\ref*{sec:bounds}}} & \mbox{\hyperref[ntn:gzero]{p.~\pageref*{ntn:gzero}}}\\
+$u_0$ & root used to compare $X$ with $\ell_{1-q}$ & \mbox{\hyperref[sec:bounds]{\S\ref*{sec:bounds}}} & \mbox{\hyperref[ntn:uzero]{p.~\pageref*{ntn:uzero}}}\\
+$n$ & the mean $\av{n(t)}$ in this statement & \mbox{\hyperref[sec:bounds]{\S\ref*{sec:bounds}}} & \mbox{\hyperref[cor:twopoint]{Cor.~\ref*{cor:twopoint}}}, \mbox{\hyperref[cor:twopoint]{p.~\pageref*{cor:twopoint}}}\\
+$\Delta$ & weight of the probe in the two-point function & \mbox{\hyperref[sec:bounds]{\S\ref*{sec:bounds}}} & \mbox{\hyperref[ntn:Delta]{p.~\pageref*{ntn:Delta}}}\\
+$\tau$ & rescaled time $J\sqrt\lambda\,t$, with $J=1$ in this section & \mbox{\hyperref[sec:correction]{\S\ref*{sec:correction}}} & \mbox{\hyperref[ntn:tau]{p.~\pageref*{ntn:tau}}}\\
+$T$ & upper bound for $\tau$ & \mbox{\hyperref[sec:correction]{\S\ref*{sec:correction}}} & \mbox{\hyperref[thm:correction]{Thm.~\ref*{thm:correction}}}, \mbox{\hyperref[thm:correction]{p.~\pageref*{thm:correction}}}\\
+$dO$ & total time derivative of the operator $O$ & \mbox{\hyperref[sec:correction]{\S\ref*{sec:correction}}} & \mbox{\hyperref[ntn:dO]{p.~\pageref*{ntn:dO}}}\\
+$\nu$, $B$, $G$ & centred operators $N$, $A$ and $q^N$ & \mbox{\hyperref[sec:centred]{\S\ref*{sec:centred}}} & \mbox{\hyperref[ntn:nu]{p.~\pageref*{ntn:nu}}}\\
+$\Sigma$, $\Sigma_A$, $W$, $K$ & variances of $n(t)$ and $A$, and two covariances & \mbox{\hyperref[sec:centred]{\S\ref*{sec:centred}}} & \mbox{\hyperref[ntn:Sigma]{p.~\pageref*{ntn:Sigma}}}\\
+$D$ & difference $\Sigma_A-g^2$ & \mbox{\hyperref[sec:centred]{\S\ref*{sec:centred}}} & \mbox{\hyperref[ntn:Sigma]{p.~\pageref*{ntn:Sigma}}}\\
+$y$, $z$ & square roots of $\Sigma$ and $\Sigma_A$ & \mbox{\hyperref[sec:moments]{\S\ref*{sec:moments}}} & \mbox{\hyperref[ntn:yz]{p.~\pageref*{ntn:yz}}}\\
+$\alpha$, $\beta$, $\gamma$ & norms of $\nu^2\psi$, $\nu B\psi$, $B^2\psi$ & \mbox{\hyperref[sec:moments]{\S\ref*{sec:moments}}} & \mbox{\hyperref[ntn:abg]{p.~\pageref*{ntn:abg}}}\\
+$C$ & constant depending only on $T$; in \S\ref{sec:late} on $q$ & \mbox{\hyperref[sec:moments]{\S\ref*{sec:moments}}} & \mbox{\hyperref[eq:fourth]{(\ref*{eq:fourth})}}, \mbox{\hyperref[eq:fourth]{p.~\pageref*{eq:fourth}}}\\
+$M_0$, $M_1$, $M_2$, $M_3$ & symmetrised third moments & \mbox{\hyperref[sec:third]{\S\ref*{sec:third}}} & \mbox{\hyperref[ntn:M]{p.~\pageref*{ntn:M}}}\\
+$x$ & centred chord number $n(t)-\av{n(t)}$ (in this section) & \mbox{\hyperref[sec:third]{\S\ref*{sec:third}}} & \mbox{\hyperref[ntn:x]{p.~\pageref*{ntn:x}}}\\
+$\kappa(n)$ & coefficient in the double commutator & \mbox{\hyperref[sec:third]{\S\ref*{sec:third}}} & \mbox{\hyperref[ntn:kappa]{p.~\pageref*{ntn:kappa}}}\\
+$\Gamma$, $e(n)$ & $q^{\av n}$ and the Taylor remainder of $q^n$ & \mbox{\hyperref[sec:third]{\S\ref*{sec:third}}} & \mbox{\hyperref[ntn:Gamma]{p.~\pageref*{ntn:Gamma}}}\\
+$\mu_0,\dots,\mu_3$ & rescaled third moments & \mbox{\hyperref[sec:third]{\S\ref*{sec:third}}} & \mbox{\hyperref[ntn:mu]{p.~\pageref*{ntn:mu}}}\\
+$e_3$, $\zeta_1$, $\zeta_2$ & next Taylor remainder and two small error terms & \mbox{\hyperref[sec:closed]{\S\ref*{sec:closed}}} & \mbox{\hyperref[ntn:zeta]{p.~\pageref*{ntn:zeta}}}\\
+$w$, $U$, $F$, $\chi$ & rescaled velocity, variance, its derivative, and $2\tanh(\lambda/2)/\lambda$ & \mbox{\hyperref[sec:closed]{\S\ref*{sec:closed}}} & \mbox{\hyperref[ntn:w]{p.~\pageref*{ntn:w}}}\\
+$Z$, $Y$, $r_1$, $r_2$ & deviations from the closed system and their forcing terms & \mbox{\hyperref[sec:closed]{\S\ref*{sec:closed}}} & \mbox{\hyperref[ntn:ZY]{p.~\pageref*{ntn:ZY}}}\\
+$W_c$ & rescaled velocity $\sqrt\lambda M$ of the upper curve & \mbox{\hyperref[sec:conclusion]{\S\ref*{sec:conclusion}}} & \mbox{\hyperref[ntn:Wc]{p.~\pageref*{ntn:Wc}}}\\
+$w_0$, $w_1$ & first two terms of the expansion of $W_c$ & \mbox{\hyperref[sec:conclusion]{\S\ref*{sec:conclusion}}} & \mbox{\hyperref[ntn:wone]{p.~\pageref*{ntn:wone}}}\\
+$(a;q)_n$ & $q$-Pochhammer symbol & \mbox{\hyperref[sec:exact]{\S\ref*{sec:exact}}} & \mbox{\hyperref[ntn:poch]{p.~\pageref*{ntn:poch}}}\\
+$x$, $\theta$ & spectral variable $x=\cos\theta$ & \mbox{\hyperref[sec:exact]{\S\ref*{sec:exact}}} & \mbox{\hyperref[ntn:theta]{p.~\pageref*{ntn:theta}}}\\
+$\rho(\theta)$ & spectral density of $\delta_0$ in the angle $\theta$ & \mbox{\hyperref[sec:exact]{\S\ref*{sec:exact}}} & \mbox{\hyperref[eq:rho]{(\ref*{eq:rho})}}, \mbox{\hyperref[eq:rho]{p.~\pageref*{eq:rho}}}\\
+$H_n$, $P_n$ & continuous $q$-Hermite polynomials and their normalisation & \mbox{\hyperref[sec:exact]{\S\ref*{sec:exact}}} & \mbox{\hyperref[ntn:rho]{p.~\pageref*{ntn:rho}}}\\
+$\Omega$ & rate $J\sqrt{e^\lambda-1}$ & \mbox{\hyperref[sec:exact]{\S\ref*{sec:exact}}} & \mbox{\hyperref[ntn:Omega]{p.~\pageref*{ntn:Omega}}}\\
+$\Dq$, $\delta_q$, $S$, $\mathcal G$ & Askey--Wilson operator, difference operator, $\sinh(\lambda/2)$, generating function & \mbox{\hyperref[sec:exact]{\S\ref*{sec:exact}}} & \mbox{\hyperref[ntn:Dq]{p.~\pageref*{ntn:Dq}}}\\
+$\Lambda$ & centred variable $\lambda(n(t)-\av{n(t)})$ & \mbox{\hyperref[sec:exact]{\S\ref*{sec:exact}}} & \mbox{\hyperref[cor:concentration]{Cor.~\ref*{cor:concentration}}}, \mbox{\hyperref[cor:concentration]{p.~\pageref*{cor:concentration}}}\\
+$V$ & limit speed $c\sin\theta$ & \mbox{\hyperref[sec:late]{\S\ref*{sec:late}}} & \mbox{\hyperref[ntn:V]{p.~\pageref*{ntn:V}}}\\
+$\Phi$ & phase of $(e^{2\ii\theta};q)_\infty$ & \mbox{\hyperref[sec:late]{\S\ref*{sec:late}}} & \mbox{\hyperref[ntn:Phi]{p.~\pageref*{ntn:Phi}}}\\
+$v_q$, $C_q$ & slope and offset of the late-time mean & \mbox{\hyperref[sec:late]{\S\ref*{sec:late}}} & \mbox{\hyperref[ntn:vC]{p.~\pageref*{ntn:vC}}}\\
+$\mathcal A(\theta)$ & amplitude $(q;q)_\infty^{1/2}(e^{2\ii\theta};q)_\infty$ & \mbox{\hyperref[sec:late]{\S\ref*{sec:late}}} & \mbox{\hyperref[ntn:calA]{p.~\pageref*{ntn:calA}}}\\
+$R_n(t)$, $I^+_n$, $I^-_n$ & remainder and the two parts of the integral for $\psi_t(n)$ & \mbox{\hyperref[sec:late]{\S\ref*{sec:late}}} & \mbox{\hyperref[ntn:In]{p.~\pageref*{ntn:In}}}\\
+$\eta_n$ & error $\psi_t(n)-I^-_n$ & \mbox{\hyperref[sec:late]{\S\ref*{sec:late}}} & \mbox{\hyperref[ntn:eta]{p.~\pageref*{ntn:eta}}}\\
+$\varphi$ & phase $n\theta-tc\cos\theta$ & \mbox{\hyperref[sec:late]{\S\ref*{sec:late}}} & \mbox{\hyperref[ntn:varphi]{p.~\pageref*{ntn:varphi}}}\\
+$\mathcal B_t$, $1_{(-\pi,0)}$ & stationary part of the integrand and an indicator & \mbox{\hyperref[sec:late]{\S\ref*{sec:late}}} & \mbox{\hyperref[ntn:Bt]{p.~\pageref*{ntn:Bt}}}\\
+$L$, $H_L$, $n_L(t)$ & number of sites, truncated chain and its chord number & \mbox{\hyperref[sec:finite]{\S\ref*{sec:finite}}} & \mbox{\hyperref[ntn:HL]{p.~\pageref*{ntn:HL}}}\\
+$s_0$ & ratio of time to chain length & \mbox{\hyperref[sec:finite]{\S\ref*{sec:finite}}} & \mbox{\hyperref[thm:finite]{Thm.~\ref*{thm:finite}}}, \mbox{\hyperref[thm:finite]{p.~\pageref*{thm:finite}}}\\
+$\tri(y)$ & distance from $y$ to $2\mathbb Z$ & \mbox{\hyperref[sec:finite]{\S\ref*{sec:finite}}} & \mbox{\hyperref[ntn:tri]{p.~\pageref*{ntn:tri}}}\\
+$j$, $x_j$, $\theta_j$, $u_j$, $\omega_j$ & index, nodes, angles, eigenvectors and Gauss weights & \mbox{\hyperref[sec:finite]{\S\ref*{sec:finite}}} & \mbox{\hyperref[ntn:wj]{p.~\pageref*{ntn:wj}}}\\
+$E_n(\theta)$ & remainder in the asymptotics of $P_n$ & \mbox{\hyperref[sec:finite]{\S\ref*{sec:finite}}} & \mbox{\hyperref[ntn:En]{p.~\pageref*{ntn:En}}}\\
+$k_j$ & consecutive integers labelling the zeros & \mbox{\hyperref[sec:finite]{\S\ref*{sec:finite}}} & \mbox{\hyperref[ntn:kj]{p.~\pageref*{ntn:kj}}}\\
+$d_j$ & error in the shift relation for $u_j$ & \mbox{\hyperref[sec:finite]{\S\ref*{sec:finite}}} & \mbox{\hyperref[ntn:dj]{p.~\pageref*{ntn:dj}}}\\
+$c_0$ & constant in an open question & \mbox{\hyperref[sec:open]{\S\ref*{sec:open}}} & \mbox{\hyperref[ntn:czero]{p.~\pageref*{ntn:czero}}}\\
+\end{longtable}
+\end{small}
+
+\end{document}
